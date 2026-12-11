@@ -544,6 +544,7 @@ func mg_revert() {
         let backup_url = URL(fileURLWithPath: AppPaths.backups).appendingPathComponent("SavedGestalt.plist")
         let backup_data = try Data(contentsOf: backup_url)
         try mg_write(backup_data)
+        mg_dict_now = NSMutableDictionary()
 
         print("(mg) successfully reverted mobilegestalt!)")
         Alertinator.shared.alert(title: "Successfully reverted Gestalt tweaks!", body: "Reboot your device for changes to take effect.")
