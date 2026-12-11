@@ -512,11 +512,13 @@ func mg_load() {
 func mg_apply() {
     do {
         let cache_extra = mg_dict_now["CacheExtra"] as? NSMutableDictionary ?? NSMutableDictionary()
+        mg_dict_now["CacheExtra"] = cache_extra
         if !product_type.isEmpty {
             cache_extra["h9jDsbgj7xIVeIQ8S3/X3Q"] = product_type
         }
         
         let artwork_dict = cache_extra["oPeik/9e8lQWMszEjbPzng"] as? NSMutableDictionary ?? NSMutableDictionary()
+        cache_extra["oPeik/9e8lQWMszEjbPzng"] = artwork_dict
         artwork_dict["ArtworkDeviceSubType"] = selected_st_value
         if enable_device_name {
             artwork_dict["ArtworkDeviceProductDescription"] = mg_device_name
@@ -525,7 +527,6 @@ func mg_apply() {
         let data = try PropertyListSerialization.data(fromPropertyList: mg_dict_now, format: .xml, options: 0)
 
         try mg_write(data)
-        mg_dict_now = NSMutableDictionary()
         enable_device_name = false
 
         print("(mg) successfully overwrote mobilegestalt!")
@@ -542,7 +543,11 @@ func mg_revert() {
     do {
         let backup_url = URL(fileURLWithPath: AppPaths.backups).appendingPathComponent("SavedGestalt.plist")
         let backup_data = try Data(contentsOf: backup_url)
+        guard let restored_dict = try PropertyListSerialization.propertyList(from: backup_data, options: .mutableContainersAndLeaves, format: nil) as? NSMutableDictionary else {
+            throw CocoaError(.propertyListReadCorrupt)
+        }
         try mg_write(backup_data)
+        mg_dict_now = restored_dict
 
         print("(mg) successfully reverted mobilegestalt!)")
         Alertinator.shared.alert(title: "Successfully reverted Gestalt tweaks!", body: "Reboot your device for changes to take effect.")
