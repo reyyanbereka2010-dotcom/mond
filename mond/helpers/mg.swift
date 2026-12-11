@@ -543,8 +543,11 @@ func mg_revert() {
     do {
         let backup_url = URL(fileURLWithPath: AppPaths.backups).appendingPathComponent("SavedGestalt.plist")
         let backup_data = try Data(contentsOf: backup_url)
+        guard let restored_dict = try PropertyListSerialization.propertyList(from: backup_data, options: .mutableContainersAndLeaves, format: nil) as? NSMutableDictionary else {
+            throw CocoaError(.propertyListReadCorrupt)
+        }
         try mg_write(backup_data)
-        mg_dict_now = NSMutableDictionary()
+        mg_dict_now = restored_dict
 
         print("(mg) successfully reverted mobilegestalt!)")
         Alertinator.shared.alert(title: "Successfully reverted Gestalt tweaks!", body: "Reboot your device for changes to take effect.")
